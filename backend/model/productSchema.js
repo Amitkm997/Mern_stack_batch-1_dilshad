@@ -6,8 +6,9 @@ const productSchema=mongoose.Schema({
         required:true
     },
     price:{
-        type:String,
-        required:true
+        type:Number,
+        required:true,
+        min:0
     },
     description:{
         type:String,

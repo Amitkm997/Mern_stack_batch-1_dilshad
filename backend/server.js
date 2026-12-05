@@ -5,6 +5,7 @@ import morgan from 'morgan';
 import productRoute from './routes/productRoutes.js'
 import { mongoDB } from './config/db.js'
 import dotenv from 'dotenv'
+import cors from 'cors'
 //connection error with mongodb
 import dns from 'node:dns'
 dns.setServers(["8.8.8.8", "1.1.1.1"]);
@@ -12,6 +13,13 @@ dns.setServers(["8.8.8.8", "1.1.1.1"]);
 dotenv.config()
 
 const app=express(); // express is initilized
+
+app.use(
+    cors({
+        origin:"http://localhost:5173",
+        credentials:true
+    })
+)
 
 app.use(express.json())// Build-in middleware (parse the incoming data from the from the frontend)
 

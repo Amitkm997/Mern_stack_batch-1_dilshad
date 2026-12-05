@@ -1,5 +1,6 @@
 import Product from "../model/productSchema.js"
 import mongoose from 'mongoose'
+
 export const createProduct = async (req, res) => {
    try {
       const product = await Product.create(req.body);
@@ -215,5 +216,193 @@ export const updateAllProduct = async (req, res) => {
    }
 }
 
+
+export const getPaginatedProducts=async(req,res)=>{
+   try{
+        let{page,limit=10}=req.query;
+         
+        page=Number(page);
+        limit=Number(limit);
+
+        if(page<1||limit<1||limit>100){
+         return res.status(400).json({
+            success:false,
+            message:"Invalid page or limit"
+         })
+        }
+
+        let skip=(page-1)*limit;
+
+        const products=await Product.find().sort({createdAt:-1}).skip(skip).limit(limit)
+        
+        return res.status(200).json({
+         success:true,
+         totalProducts:products.length,
+         currentPage:page,
+         products:products
+        })
+
+
+   }catch(error){
+      return res.status(500).json({
+         success:false,
+         message:error.message
+      })
+   }
+}
+
+
+export const getProducts = async (req, res) => {
+  try {
+
+    const {
+      search,
+      category,
+      minPrice,
+      maxPrice,
+      page = 1,
+      limit = 10,
+      sort = "latest"
+    } = req.query;
+
+    // Step 1: Create an empty filter
+    const filter = {};
+
+    // Step 2: Search products
+    if (search && search.trim()) {
+
+      const keyword = search.trim();
+
+      filter.$or = [
+        {
+          name: {
+            $regex: keyword,
+            $options: "i"
+          }
+        },
+        {
+          description: {
+            $regex: keyword,
+            $options: "i"
+          }
+        }
+      ];
+
+    }
+
+    // Step 3: Category filtering
+    if (category && category.trim()) {
+      filter.category = category.trim();
+    }
+
+    // Step 4: Minimum and maximum price
+    const priceFilter = {};
+
+    if (minPrice !== undefined) {
+      priceFilter.$gte = Number(minPrice);
+    }
+
+    if (maxPrice !== undefined) {
+      priceFilter.$lte = Number(maxPrice);
+    }
+
+    if (Object.keys(priceFilter).length > 0) {
+      filter.price = priceFilter;
+    }
+
+    // Step 5: Validate pagination
+    const currentPage = Number(page);
+    const pageLimit = Number(limit);
+
+    if (
+      !Number.isInteger(currentPage) ||
+      !Number.isInteger(pageLimit) ||
+      currentPage < 1 ||
+      pageLimit < 1 ||
+      pageLimit > 100
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid pagination values."
+      });
+    }
+
+    // Step 6: Validate prices
+    if (
+      (minPrice !== undefined &&
+        (minPrice.trim() === "" ||
+         !Number.isFinite(Number(minPrice)))) ||
+      (maxPrice !== undefined &&
+        (maxPrice.trim() === "" ||
+         !Number.isFinite(Number(maxPrice))))
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid price values."
+      });
+    }
+
+    if (
+      minPrice !== undefined &&
+      maxPrice !== undefined &&
+      Number(minPrice) > Number(maxPrice)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Minimum price cannot exceed maximum price."
+      });
+    }
+
+    // Step 7: Calculate skip
+    const skip = (currentPage - 1) * pageLimit;
+
+    // Step 8: Sorting
+    let sortOption = {
+      createdAt: -1,
+      _id: -1
+    };
+
+    if (sort === "priceLowToHigh") {
+      sortOption = { price: 1, _id: 1 };
+    }
+
+    if (sort === "priceHighToLow") {
+      sortOption = { price: -1, _id: -1 };
+    }
+
+    // Step 9: Fetch products
+    const products = await Product.find(filter)
+      .sort(sortOption)
+      .skip(skip)
+      .limit(pageLimit);
+
+    // Step 10: Count matching products
+    const totalProducts = await Product.countDocuments(filter);
+
+    // Step 11: Calculate total pages
+    const totalPages = Math.ceil(
+      totalProducts / pageLimit
+    );
+
+    // Step 12: Send response
+    return res.status(200).json({
+      success: true,
+      currentPage,
+      totalPages,
+      totalProducts,
+      pageSize: pageLimit,
+      products
+    });
+
+  } catch (error) {
+
+    return res.status(500).json({
+      success: false,
+      message: "Error fetching products.",
+      error: error.message
+    });
+
+  }
+};
 
 

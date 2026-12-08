@@ -372,9 +372,9 @@ export const getProducts = async (req, res) => {
 
     // Step 9: Fetch products
     const products = await Product.find(filter)
-      .sort(sortOption)
-      .skip(skip)
-      .limit(pageLimit);
+      // .sort(sortOption)
+      // .skip(skip)
+      // .limit(pageLimit);
 
     // Step 10: Count matching products
     const totalProducts = await Product.countDocuments(filter);
@@ -406,3 +406,28 @@ export const getProducts = async (req, res) => {
 };
 
 
+export const deleteAllData=async(req,res)=>{
+   try{
+     await Product.deleteMany({})
+     res.json({
+      message:"Delete all data"
+     })
+   }catch(error){
+      res.status(500).json({
+         success:false,
+         message:error.message
+      })
+   }
+}
+
+
+// export const getAllProduct=async(req,res)=>{
+//    try{
+
+//    }catch(error){
+//       res.status(500).json({
+//          success:false,
+//          message:error.message
+//       })
+//    }
+// }

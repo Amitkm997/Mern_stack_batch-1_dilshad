@@ -1,116 +1,148 @@
+import { useState } from "react";
+import API from "../api";
 
-import React from 'react'
-import API from '../api'
-import { useState } from 'react'
+const initialForm = { name: "", email: "", password: "" };
+
+const inputClass =
+  "w-full rounded-lg border border-gray-300 px-4 py-3 " +
+  "transition focus:border-blue-500 focus:outline-none focus:ring-2 " +
+  "focus:ring-blue-500";
 
 export default function Register() {
+  const [formData, setFormData] = useState(initialForm);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-   const[formData,setFormData]=useState({
-        name:"",
-        email:"",
-        password:"",  
-    })
+  function handleChange({ target: { name, value } }) {
+    setFormData((previous) => ({ ...previous, [name]: value }));
+    setError("");
+    setSuccess("");
+  }
 
-    const handleChange=(e)=>{
-       setFormData({
-        ...formData,
-        [e.target.name]:e.target.value,
-       })
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (isSubmitting) return;
+
+    setError("");
+    setSuccess("");
+
+    const name = formData.name.trim();
+
+    if (!name) {
+      setError("Please enter your full name.");
+      return;
     }
 
-    async function handleSubmit(e){
-        e.preventDefault();
-        await API.post('/user/register',formData);
+    setIsSubmitting(true);
+
+    try {
+      const { data } = await API.post("/user/register", {
+        name,
+        email: formData.email.trim(),
+        password: formData.password,
+      });
+
+      setSuccess(data?.message || "Registration successful.");
+      setFormData(initialForm);
+    } catch (error) {
+      setError(
+        error.response?.data?.message ||
+          "Could not register. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
     }
+  }
+
   return (
-    <>
-<div className="min-h-screen bg-gray-800 flex items-center justify-center px-4">
-  <form className="bg-white w-full max-w-md p-8 rounded-2xl shadow-xl" onSubmit={handleSubmit}>
-
-    <h1 className="text-3xl font-bold text-center text-gray-800 mb-8">
-      Rgister Form
-    </h1>
-
-     {/* Email */}
-    <div className="mb-5">
-      <label
-        htmlFor="name"
-        className="block text-sm font-semibold text-gray-700 mb-2"
+    <div className="flex min-h-screen items-center justify-center bg-gray-800 px-4">
+      <form
+        onSubmit={handleSubmit}
+        className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl"
       >
-        Full Name
-      </label>
+        <h1 className="mb-8 text-center text-3xl font-bold text-gray-800">
+          Register
+        </h1>
 
-      <input
-        id="name"
-        type="name"
-        name="name"
-        placeholder="Enter your name"
-        value={formData.name}
-        onChange={handleChange}
-        className="w-full px-4 py-3 border border-gray-300 rounded-lg 
-                   focus:outline-none focus:ring-2 focus:ring-blue-500 
-                   focus:border-blue-500 transition"
-      />
+        <fieldset disabled={isSubmitting} className="space-y-5">
+          <div>
+            <label htmlFor="name" className="mb-2 block text-sm font-semibold">
+              Full Name
+            </label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              autoComplete="name"
+              placeholder="Enter your name"
+              value={formData.name}
+              onChange={handleChange}
+              className={inputClass}
+              required
+            />
+          </div>
+
+          <div>
+            <label htmlFor="email" className="mb-2 block text-sm font-semibold">
+              Email
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="Enter your email"
+              value={formData.email}
+              onChange={handleChange}
+              className={inputClass}
+              required
+            />
+          </div>
+
+          <div>
+            <label htmlFor="password" className="mb-2 block text-sm font-semibold">
+              Password
+            </label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              aria-describedby="password-help"
+              placeholder="Enter your password"
+              value={formData.password}
+              onChange={handleChange}
+              className={inputClass}
+              minLength={8}
+              required
+            />
+            <p id="password-help" className="mt-2 text-sm text-gray-600">
+              Use at least 8 characters, including uppercase, lowercase, a
+              number, and a special character.
+            </p>
+          </div>
+
+          {error && (
+            <p role="alert" className="whitespace-pre-line text-sm text-red-700">
+              {error.trim()}
+            </p>
+          )}
+
+          {success && (
+            <p role="status" className="text-sm text-green-700">
+              {success}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className="w-full rounded-lg bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isSubmitting ? "Registering…" : "Register"}
+          </button>
+        </fieldset>
+      </form>
     </div>
-
-    {/* Email */}
-    <div className="mb-5">
-      <label
-        htmlFor="email"
-        className="block text-sm font-semibold text-gray-700 mb-2"
-      >
-        Email
-      </label>
-
-      <input
-        id="email"
-        type="email"
-        name="email"
-        placeholder="Enter your email"
-        value={formData.email}
-        onChange={handleChange}
-        className="w-full px-4 py-3 border border-gray-300 rounded-lg 
-                   focus:outline-none focus:ring-2 focus:ring-blue-500 
-                   focus:border-blue-500 transition"
-      />
-    </div>
-
-    {/* Password */}
-    <div className="mb-6">
-      <label
-        htmlFor="password"
-        className="block text-sm font-semibold text-gray-700 mb-2"
-      >
-        Password
-      </label>
-
-      <input
-        id="password"
-        type="password"
-        name="password"
-        placeholder="Enter your password"
-        value={formData.password}
-        onChange={handleChange}
-        className="w-full px-4 py-3 border border-gray-300 rounded-lg 
-                   focus:outline-none focus:ring-2 focus:ring-blue-500 
-                   focus:border-blue-500 transition"
-      />
-    </div>
-
-    {/* Login Button */}
-    <button
-      type="submit"
-      className="w-full bg-blue-600 text-white py-3 rounded-lg 
-                 font-semibold hover:bg-blue-700 
-                 transition duration-300"
-    >
-      Register
-    </button>
-
-  </form>
-</div>
-
-
-    </>
-  )
+  );
 }

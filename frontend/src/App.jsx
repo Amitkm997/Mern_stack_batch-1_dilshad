@@ -10,12 +10,14 @@ import Ac from "./components/Ac"
 import Login from "./components/Login"
 import Register from "./components/Register"
 import ViewDetails from "./pages/ViewDetails"
+import CreateProduct from "./components/CreateProduct"
 function App() {
   return(
     <>
       <Navbar/>
       <Routes>
          <Route path="/" element={<Home/>}/>
+         <Route path='/createProduct' element={<CreateProduct/>}/>
          <Route path="/about" element={<Aboutus/>}/>
          <Route path="/laptop" element={<Laptops/>}/>
          <Route path="/mouse" element={<Mouse/>}/>

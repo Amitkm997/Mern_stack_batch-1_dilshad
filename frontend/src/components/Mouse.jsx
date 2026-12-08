@@ -1,11 +1,19 @@
 import Layout from "./Layout"
-import { products } from "../data/product";
+import API from '../api'
 import { useState,useEffect } from "react";
 export default function Mouse() {
   const[product,setProduct]=useState([]);
-      useEffect(()=>{
-          setProduct(products);
-      },[])
+    console.log(product)
+  
+    useEffect(()=>{
+        fetchProducts()
+    },[])
+  
+    const fetchProducts =async()=>{
+         const data=await API.get('/product');
+        //  console.log(data.data.products)
+         setProduct(data.data.products)
+    }
       const mouses=product.filter((cur)=>cur.category=="mouse")
       
   return (

@@ -8,7 +8,6 @@ const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^a-zA-Z0-9]).{8,}
 export const register=async(req,res)=>{
 
    try{
-    console.log(req.body)
     const{name,email,password,role}=req.body
     if(!name){
         return res.status(404).json({
@@ -27,14 +26,6 @@ export const register=async(req,res)=>{
             message:"Invalid Email"
         })
     }  
-
-    //role
-    if(role!=="user" || role!=="admin"){
-        res.status(400).json({
-            success:false,
-            message:"Role can only be either user or admin"
-        })
-    }
 
     //check if user already registered
     const existUser=await User.findOne({email});
@@ -73,17 +64,21 @@ export const register=async(req,res)=>{
         name,
         email,
         password:hashedPassword,
-        role
+        role:'user'
     });
     return res.json({
         message:"User Registered successfully........",
         User:user
     })
-   }catch(err){
-       console.log(err)
-   }
-}
+   } catch (error) {
+  console.error("Registration failed", error.name);
 
+  return res.status(500).json({
+    success: false,
+    message: "Registration failed. Please try again.",
+  });
+}
+}
 
 // login
 export const login=async(req,res)=>{
@@ -152,7 +147,8 @@ export const login=async(req,res)=>{
     console.log(token);
 
     return res.status(200).json({
-        token:token
+        token:token,
+        role:existsUser.role
     })
 
 
